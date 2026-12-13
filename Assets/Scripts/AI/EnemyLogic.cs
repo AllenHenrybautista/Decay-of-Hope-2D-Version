@@ -6,9 +6,9 @@ public class EnemyLogic : MonoBehaviour
 {
    public EnemyAI enemyAI;
 
-    private void Update()
+    private void FixedUpdate()
     {
-        enemyAI.think(this);
+        if (enemyAI != null) enemyAI.think(this);
     }
 
 }

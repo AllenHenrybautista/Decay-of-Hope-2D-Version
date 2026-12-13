@@ -5918,6 +5918,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _healthBarForegroundImage: {fileID: 389045199453302126}
+  _staminaBarForeGroundImage: {fileID: 1626431093517650173}
   _healthBarTransform: {fileID: 5091616345483425869}
 --- !u!114 &4447489960101189090
 MonoBehaviour:

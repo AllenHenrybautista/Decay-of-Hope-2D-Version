@@ -14,21 +14,8 @@ public class Enemy : EnemyAI
 
     public override void think(EnemyLogic logic)
     {
-        var move = logic.GetComponent<EnemyHandler>();
-        GameObject target = GameObject.FindGameObjectWithTag(TargetTag);
-
-        if (target != null)
-        {
-            // Check if the specific enemy instance is near the player
-            if (move.isNear)
-            {
-                move.MoveTowardsTarget(target.transform.position);
-            }
-            else
-            {
-                move.Roam();
-            }
-        }
+        if (logic.TryGetComponent(out EnemyHandler handler) && handler.isActiveAndEnabled)
+            handler.TickChase(TargetTag);
     }
 
     // Damage logic

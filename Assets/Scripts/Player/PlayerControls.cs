@@ -11,7 +11,7 @@ public class PlayerControls : MonoBehaviour
     [SerializeField] private float _sprintMultiplier = 1.5f;
 
     //Input System
-    private Vector2 _movement;
+    private bool _sprintRequested;
     private Rigidbody2D _rb;
     private Animator _animator;
     private InputAction _moveAction;
@@ -62,8 +62,8 @@ public class PlayerControls : MonoBehaviour
         {
             _moveAction = _playerInput.actions["Move"];
             _sprintAction = _playerInput.actions["Sprint"];
-            _sprintAction.started += ctx => _isSprinting = true;
-            _sprintAction.canceled += ctx => _isSprinting = false;
+            _sprintAction.started += ctx => _sprintRequested = true;
+            _sprintAction.canceled += ctx => _sprintRequested = false;
         }
                 
         else
@@ -75,23 +75,12 @@ public class PlayerControls : MonoBehaviour
         if (_moveAction != null)
             Movement = _moveAction.ReadValue<Vector2>();
 
-        if (!_playerStats.CanSprint)
-        {
-            _isSprinting = false;
-        }
-
+        // Exhaustion requires releasing and pressing sprint again.
+        if (!_playerStats.CanSprint) _sprintRequested = false;
+        _isSprinting = _sprintRequested && Movement != Vector2.zero;
         float speed = _isSprinting ? _speed * _sprintMultiplier : _speed;
-
         _rb.velocity = Movement * speed;
-
-        if (_isSprinting)
-        {
-            _playerStats.DrainStamina();
-        }
-        else
-        {
-            _playerStats.RegenerateStamina();
-        }
+        _playerStats.UpdateStamina(_isSprinting, Time.deltaTime);
     }
 
     private void Pickup()
@@ -101,14 +90,17 @@ public class PlayerControls : MonoBehaviour
 
     private void HandleAnimation()
     {
-        _movement.Set(Movement.x, Movement.y);
-        _animator.SetFloat(Horizontal, _movement.x);
-        _animator.SetFloat(Vertical, _movement.y);
+        // Four-direction sprites use horizontal facing on exact diagonals.
+        Vector2 facing = Mathf.Abs(Movement.x) >= Mathf.Abs(Movement.y)
+            ? new Vector2(Movement.x, 0f).normalized
+            : new Vector2(0f, Movement.y).normalized;
+        _animator.SetFloat(Horizontal, facing.x);
+        _animator.SetFloat(Vertical, facing.y);
 
-        if (_movement != Vector2.zero)
+        if (facing != Vector2.zero)
         {
-            _animator.SetFloat(LastHorizontal, _movement.x);
-            _animator.SetFloat(LastVertical, _movement.y);
+            _animator.SetFloat(LastHorizontal, facing.x);
+            _animator.SetFloat(LastVertical, facing.y);
         }
 
         _playerCombat.UpdateDirection(

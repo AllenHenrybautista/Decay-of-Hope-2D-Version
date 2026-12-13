@@ -8,7 +8,9 @@ public class HealthBar : MonoBehaviour
     [SerializeField] private Image _staminaBarForeGroundImage;
     [SerializeField] private RectTransform _healthBarTransform;
     
-    private PlayerCombat playerCombat;
+    private int previousHealth;
+    private Coroutine shake;
+    private Vector2 restingPosition;
     private PlayerStats playerStats;
 
     private void Start()
@@ -21,7 +23,7 @@ public class HealthBar : MonoBehaviour
         playerStats = FindAnyObjectByType<PlayerStats>();
         if (playerStats != null)
         {
-            Debug.Log("PlayerHealth found, setting up health bar.");
+            previousHealth = playerStats.currentHealth;
             playerStats.OnHealthChanged.AddListener(UpdateHealthBar);
             playerStats.OnStaminaChanged.AddListener(UpdateStaminaBar);
             UpdateHealthBar();
@@ -29,7 +31,7 @@ public class HealthBar : MonoBehaviour
         }
         else
         {
-            Debug.LogError("PlayerHealth not found! Check if the script is attached.");
+            Debug.LogError("PlayerStats not found! Check if the script is attached.");
         }
     }
 
@@ -37,15 +39,19 @@ public class HealthBar : MonoBehaviour
     {
         if (playerStats != null)
         {
-            float normalizedHealth = (float)playerStats.currentHealth / 100f;
-            _healthBarForegroundImage.fillAmount = normalizedHealth;
-            Debug.Log("Health bar adjusting: " + normalizedHealth);
-
-            StartCoroutine(ShakeHealthBar());
+            int health = playerStats.currentHealth;
+            _healthBarForegroundImage.fillAmount = (float)health / Mathf.Max(1, playerStats.maxHealth);
+            if (health < previousHealth && isActiveAndEnabled)
+            {
+                if (shake != null) StopCoroutine(shake);
+                else restingPosition = _healthBarTransform.anchoredPosition;
+                shake = StartCoroutine(ShakeHealthBar());
+            }
+            previousHealth = health;
         }
         else
         {
-            Debug.LogError("PlayerHealth reference is missing! Health bar won't update.");
+            Debug.LogError("PlayerStats reference is missing! Health bar won't update.");
         }
     }
 
@@ -65,18 +71,32 @@ public class HealthBar : MonoBehaviour
 
     private IEnumerator ShakeHealthBar()
     {
-        Vector3 originalPos = _healthBarTransform.anchoredPosition;
+        Vector2 originalPos = restingPosition;
         float duration = 0.2f;
         float magnitude = 5f; 
 
         for (float t = 0; t < duration; t += Time.deltaTime)
         {
-            _healthBarTransform.anchoredPosition = originalPos + (Vector3)Random.insideUnitCircle * magnitude;
+            _healthBarTransform.anchoredPosition = originalPos + Random.insideUnitCircle * magnitude;
             yield return null;
         }
 
         _healthBarTransform.anchoredPosition = originalPos;
+        shake = null;
     }
 
-    
+    private void OnDisable()
+    {
+        if (shake == null) return;
+        StopCoroutine(shake);
+        _healthBarTransform.anchoredPosition = restingPosition;
+        shake = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (playerStats == null) return;
+        playerStats.OnHealthChanged.RemoveListener(UpdateHealthBar);
+        playerStats.OnStaminaChanged.RemoveListener(UpdateStaminaBar);
+    }
 }

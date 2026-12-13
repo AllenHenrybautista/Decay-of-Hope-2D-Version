@@ -104,6 +104,16 @@ PrefabInstance:
       propertyPath: ShapeModule.radius.value
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 2910227616864119901, guid: 8d51e974df5d1154184f8f3cf050df25,
+        type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1225087564292661580, guid: 8d51e974df5d1154184f8f3cf050df25,
+        type: 3}
+      propertyPath: m_SortingOrder
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4014908460397412111, guid: 8d51e974df5d1154184f8f3cf050df25,
         type: 3}
       propertyPath: m_Name
@@ -173,6 +183,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4040837678689812819, guid: 8d51e974df5d1154184f8f3cf050df25,
     type: 3}
+  m_PrefabInstance: {fileID: 5686078478772223894}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &8573431153143594694 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 2910227616864119901, guid: 8d51e974df5d1154184f8f3cf050df25, type: 3}
   m_PrefabInstance: {fileID: 5686078478772223894}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5706243024699517964
@@ -359,6 +374,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   audioManager: {fileID: 0}
   _anim: {fileID: 7526987152385595183}
+  bloodVfx: {fileID: 8573431153143594694}
   rangeTrigger: {fileID: 5882225988507504638}
   moveSpeed: 1
   roamSpeed: 0.5
