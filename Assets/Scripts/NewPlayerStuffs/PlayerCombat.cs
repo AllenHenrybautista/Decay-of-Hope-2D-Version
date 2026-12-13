@@ -12,7 +12,7 @@ public class PlayerCombat : MonoBehaviour
     public LayerMask enemyLayers;
     public int attackDamage = 100;
     public int playerHealth = 100;
-    public int remainingHealth = 0;
+    
 
     [Header("AttackPoints")]
     public Transform attackPointLeft;
@@ -48,21 +48,25 @@ public class PlayerCombat : MonoBehaviour
             foreach (Collider2D enemy in hitEnemiesRight)
             {
                 enemy.GetComponent<EnemyHandler>().TakeDamage(attackDamage);
+                audioManager.PlaySoundEffect("Slash");
             }
 
             foreach (Collider2D enemy in hitEnemiesUp)
             {
                 enemy.GetComponent<EnemyHandler>().TakeDamage(attackDamage);
+                audioManager.PlaySoundEffect("Slash");
             }
 
             foreach (Collider2D enemy in hitEnemiesDown)
             {
                 enemy.GetComponent<EnemyHandler>().TakeDamage(attackDamage);
+                audioManager.PlaySoundEffect("Slash");
             }
 
             foreach (Collider2D enemy in hitEnemies)
             {
                 enemy.GetComponent<EnemyHandler>().TakeDamage(attackDamage);
+                audioManager.PlaySoundEffect("Slash");
                
             }
 
