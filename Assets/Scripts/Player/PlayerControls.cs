@@ -10,6 +10,8 @@ public class PlayerControls : MonoBehaviour
     [SerializeField] private float _speed = 5f;
     [SerializeField] private float _sprintMultiplier = 1.5f;
 
+    [SerializeField, Range(0f, 1f)] private float exhaustedSpeedMultiplier = 0.7f;
+
     //Input System
     private bool _sprintRequested;
     private Rigidbody2D _rb;
@@ -30,6 +32,8 @@ public class PlayerControls : MonoBehaviour
 
 
     public static Vector2 Movement;
+    public static event System.Action<Vector2, float> Noise;
+    public static void ReportNoise(Vector2 position, float radius) => Noise?.Invoke(position, radius);
     public AudioSource footstepSFX;
     public float footstepInterval = 0.5f;
     private float nextFootstepTime;
@@ -77,10 +81,17 @@ public class PlayerControls : MonoBehaviour
 
         // Exhaustion requires releasing and pressing sprint again.
         if (!_playerStats.CanSprint) _sprintRequested = false;
-        _isSprinting = _sprintRequested && Movement != Vector2.zero;
+        _isSprinting = !_playerCombat.IsAttacking && _sprintRequested && Movement != Vector2.zero;
+        _playerStats.UpdateStamina(_isSprinting, Movement != Vector2.zero, _playerCombat.IsAttacking, Time.deltaTime);
+        if (_playerStats.IsExhausted)
+        {
+            _sprintRequested = false;
+            _isSprinting = false;
+        }
+
         float speed = _isSprinting ? _speed * _sprintMultiplier : _speed;
-        _rb.velocity = Movement * speed;
-        _playerStats.UpdateStamina(_isSprinting, Time.deltaTime);
+        float limit = _playerStats.IsExhausted ? exhaustedSpeedMultiplier : 1f;
+        _rb.velocity = Movement * speed * Mathf.Min(limit, _playerCombat.MovementMultiplier);
     }
 
     private void Pickup()
@@ -111,12 +122,13 @@ public class PlayerControls : MonoBehaviour
 
     private void PlayFootstepSound()
     {
-        if (footstepSFX == null)
+        if (Time.timeScale <= 0f)
             return;
         
         if (Movement != Vector2.zero && Time.time >= nextFootstepTime)
         {
-            footstepSFX.Play();
+            ReportNoise(_rb.worldCenterOfMass, _isSprinting ? 5f : 2f);
+            if (footstepSFX) footstepSFX.Play();
             nextFootstepTime = Time.time + (_isSprinting ? footstepInterval / 1.5f : footstepInterval);
         }
     }

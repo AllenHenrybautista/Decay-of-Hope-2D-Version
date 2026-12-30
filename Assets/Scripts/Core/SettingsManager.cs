@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 
 public class SettingsManager : MonoBehaviour
 {
+    public GameManager Session { get; set; }
     AudioManager audioManager;
 
     public GameObject SettingsUI;
@@ -30,12 +31,14 @@ public class SettingsManager : MonoBehaviour
 
     public void OpenSettings()
     {
-        if (Keyboard.current.pKey.wasPressedThisFrame)
+        var keys = Keyboard.current;
+        if (keys == null) return;
+        if (keys.pKey.wasPressedThisFrame || (Session && keys.escapeKey.wasPressedThisFrame &&
+            (Session.Playing || Session.State == GameManager.Mode.Paused)))
         {
             if (!SettingsActive)
             {
                 Pause();
-                SettingsActive = true;
             }
             else
             {
@@ -47,12 +50,13 @@ public class SettingsManager : MonoBehaviour
 
     public void Pause()
     {
+        if (Session && !Session.Enter(GameManager.Mode.Paused)) return;
         audioManager.PlaySFX(audioManager.select);
         SettingsUI.SetActive(true);
         SettingsActive = true;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
-        Time.timeScale = 0;
+        if (!Session) Time.timeScale = 0;
     }
 
     public void BGMToggleClicked()
@@ -74,12 +78,13 @@ public class SettingsManager : MonoBehaviour
         SettingsUI.SetActive(false);
         SettingsActive = false;
         audioManager.PlaySFX(audioManager.select);
-        Time.timeScale = 1;
+        if (Session) Session.Leave(GameManager.Mode.Paused);
+        else Time.timeScale = 1;
     }
 
     public void ExitClicked()
     {
-        //UnityEditor.EditorApplication.isPlaying = false; - for Editor Testing
+        if (Session) { Session.Menu(); return; }
         Application.Quit();
     }
 }

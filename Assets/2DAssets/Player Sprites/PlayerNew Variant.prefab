@@ -297,6 +297,16 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 26862146359947769, guid: dd9e6ef949c20244794d48937fa58ca3,
+        type: 3}
+      propertyPath: staminaDrainRate
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 26862146359947769, guid: dd9e6ef949c20244794d48937fa58ca3,
+        type: 3}
+      propertyPath: staminaRegenRate
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 104440316404831767, guid: dd9e6ef949c20244794d48937fa58ca3,
         type: 3}
       propertyPath: m_Constraints

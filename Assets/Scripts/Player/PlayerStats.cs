@@ -12,8 +12,12 @@ public class PlayerStats : MonoBehaviour
     [Header("Stamina Stats")]
     public int maxStamina = 100;
     public int currentStamina = 100;
-    public float staminaDrainRate = 10f;
-    public float staminaRegenRate = 5f;
+    [Min(0f)] public float staminaDrainRate = 12f;
+    [Min(0f), Tooltip("Stamina restored per second while standing still.")]
+    public float staminaRegenRate = 12f;
+    [SerializeField, Min(0f)] private float walkingRegenRate = 8f;
+    [SerializeField, Min(0f)] private float recoveryDelay = 1.25f;
+    [SerializeField, Range(1, 100)] private int exhaustionRecoveryPercent = 20;
 
     [Header("Hunger Stats")]
     public int maxHunger = 100;
@@ -29,7 +33,16 @@ public class PlayerStats : MonoBehaviour
     private double hungerRemainder;
     private double starvationSeconds;
 
-    public bool CanSprint => !IsDead && currentStamina > 0;
+    private float recoveryRemaining;
+    public bool IsExhausted { get; private set; }
+    public bool CanSprint => !IsDead && !IsExhausted && currentStamina > 0;
+
+    private void Awake()
+    {
+        maxStamina = Mathf.Max(1, maxStamina);
+        currentStamina = Mathf.Clamp(currentStamina, 0, maxStamina);
+        IsExhausted = currentStamina == 0;
+    }
 
     public bool IsDead => currentHealth <= 0;
 
@@ -74,21 +87,62 @@ public class PlayerStats : MonoBehaviour
         Debug.Log("Player died");
     }
 
-    public void UpdateStamina(bool sprinting, float seconds)
+    public bool TrySpendStamina(int amount)
     {
-        if (IsDead || seconds <= 0) return;
+        if (!isActiveAndEnabled || IsDead || IsExhausted || Time.timeScale <= 0f ||
+            amount <= 0 || amount > currentStamina) return false;
 
-        // Keep fractional changes across frames and sprint/walk transitions.
-        staminaRemainder += (sprinting ? -staminaDrainRate : staminaRegenRate) * (double)seconds;
-        int previous = currentStamina;
-        // Avoid delaying a whole point by one frame due to float delta-time error.
+        recoveryRemaining = recoveryDelay;
+        SetStamina(currentStamina - amount);
+        return true;
+    }
+
+    public void UpdateStamina(bool sprinting, bool moving, bool attacking, float seconds)
+    {
+        if (IsDead || seconds <= 0f || Time.timeScale <= 0f) return;
+
+        if (sprinting && CanSprint && !attacking)
+        {
+            recoveryRemaining = recoveryDelay;
+            staminaRemainder -= staminaDrainRate * (double)seconds;
+        }
+        else
+        {
+            // The delay starts at expenditure. Swing recovery and the delay can overlap.
+            float waiting = Mathf.Min(seconds, recoveryRemaining);
+            recoveryRemaining -= waiting;
+            if (attacking || seconds <= waiting || (currentStamina >= maxStamina && staminaRemainder >= 0)) return;
+            float rate = moving ? walkingRegenRate : staminaRegenRate;
+            staminaRemainder += rate * HungerRecoveryFactor() * (double)(seconds - waiting);
+        }
+
         int change = WholePoints(staminaRemainder);
         staminaRemainder -= change;
-        currentStamina = Mathf.Clamp(currentStamina + change, 0, maxStamina);
-        if ((currentStamina == 0 && staminaRemainder < 0) ||
-            (currentStamina == maxStamina && staminaRemainder > 0))
-            staminaRemainder = 0;
+        SetStamina(currentStamina + change);
+    }
 
+    private float HungerRecoveryFactor()
+    {
+        float hunger = (float)currentHunger / Mathf.Max(1, maxHunger);
+        if (hunger <= 0f) return 0.4f;
+        if (hunger <= 0.25f) return 0.6f;
+        if (hunger <= 0.5f) return 0.85f;
+        return 1f;
+    }
+
+    private void SetStamina(int value)
+    {
+        int previous = currentStamina;
+        currentStamina = Mathf.Clamp(value, 0, maxStamina);
+        if (currentStamina == 0)
+        {
+            IsExhausted = true;
+            if (previous > 0 || staminaRemainder < 0) staminaRemainder = 0;
+        }
+        else if (currentStamina * 100 >= maxStamina * exhaustionRecoveryPercent)
+            IsExhausted = false;
+
+        if (currentStamina == maxStamina && staminaRemainder > 0) staminaRemainder = 0;
         if (currentStamina != previous) OnStaminaChanged.Invoke();
     }
 

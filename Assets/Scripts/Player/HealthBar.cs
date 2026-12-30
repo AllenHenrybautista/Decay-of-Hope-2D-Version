@@ -8,6 +8,8 @@ public class HealthBar : MonoBehaviour
     [SerializeField] private Image _staminaBarForeGroundImage;
     [SerializeField] private RectTransform _healthBarTransform;
     
+    private Sprite normalStaminaSprite;
+    private Color normalStaminaColor;
     private int previousHealth;
     private Coroutine shake;
     private Vector2 restingPosition;
@@ -23,6 +25,8 @@ public class HealthBar : MonoBehaviour
         playerStats = FindAnyObjectByType<PlayerStats>();
         if (playerStats != null)
         {
+            normalStaminaSprite = _staminaBarForeGroundImage.sprite;
+            normalStaminaColor = _staminaBarForeGroundImage.color;
             previousHealth = playerStats.currentHealth;
             playerStats.OnHealthChanged.AddListener(UpdateHealthBar);
             playerStats.OnStaminaChanged.AddListener(UpdateStaminaBar);
@@ -59,9 +63,14 @@ public class HealthBar : MonoBehaviour
     {
         if (playerStats != null)
         {
-            float normalizedStamina = (float)playerStats.currentStamina / playerStats.maxStamina;
-            _staminaBarForeGroundImage.fillAmount = normalizedStamina;
-            Debug.Log("Stamina bar adjusting: " + normalizedStamina);
+            float fraction = (float)playerStats.currentStamina / playerStats.maxStamina;
+            bool warning = playerStats.IsExhausted || fraction <= 0.25f;
+            // The two fills use pre-colored sprites of the same size.
+            _staminaBarForeGroundImage.sprite = warning ? _healthBarForegroundImage.sprite : normalStaminaSprite;
+            _staminaBarForeGroundImage.color = playerStats.IsExhausted
+                ? new Color(1f, 0.28f, 0.28f, normalStaminaColor.a)
+                : warning ? new Color(1f, 0.85f, 0.12f, normalStaminaColor.a) : normalStaminaColor;
+            _staminaBarForeGroundImage.fillAmount = fraction;
         }
         else
         {

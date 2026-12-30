@@ -40,7 +40,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5346673914234435376}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 22a6e98160d4be049b6e66959e16c606, type: 3}
   m_Name: 
@@ -53,7 +53,7 @@ CircleCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5346673914234435376}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Density: 1
   m_Material: {fileID: 0}
   m_IncludeLayers:
@@ -89,9 +89,19 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 237097370015423039}
     m_Modifications:
+    - target: {fileID: 1225087564292661580, guid: 8d51e974df5d1154184f8f3cf050df25,
+        type: 3}
+      propertyPath: m_SortingOrder
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2910227616864119901, guid: 8d51e974df5d1154184f8f3cf050df25,
         type: 3}
       propertyPath: looping
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2910227616864119901, guid: 8d51e974df5d1154184f8f3cf050df25,
+        type: 3}
+      propertyPath: playOnAwake
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2910227616864119901, guid: 8d51e974df5d1154184f8f3cf050df25,
@@ -103,16 +113,6 @@ PrefabInstance:
         type: 3}
       propertyPath: ShapeModule.radius.value
       value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 2910227616864119901, guid: 8d51e974df5d1154184f8f3cf050df25,
-        type: 3}
-      propertyPath: playOnAwake
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1225087564292661580, guid: 8d51e974df5d1154184f8f3cf050df25,
-        type: 3}
-      propertyPath: m_SortingOrder
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4014908460397412111, guid: 8d51e974df5d1154184f8f3cf050df25,
         type: 3}
@@ -179,15 +179,16 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8d51e974df5d1154184f8f3cf050df25, type: 3}
+--- !u!198 &8573431153143594694 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 2910227616864119901, guid: 8d51e974df5d1154184f8f3cf050df25,
+    type: 3}
+  m_PrefabInstance: {fileID: 5686078478772223894}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8573431153143594693 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4040837678689812819, guid: 8d51e974df5d1154184f8f3cf050df25,
     type: 3}
-  m_PrefabInstance: {fileID: 5686078478772223894}
-  m_PrefabAsset: {fileID: 0}
---- !u!198 &8573431153143594694 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 2910227616864119901, guid: 8d51e974df5d1154184f8f3cf050df25, type: 3}
   m_PrefabInstance: {fileID: 5686078478772223894}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5706243024699517964
@@ -308,6 +309,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7755292410831056214, guid: edaef7c3e0a7a8f46a7c61612a529e36,
+        type: 3}
+      propertyPath: m_Radius
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 7938432227283457114, guid: edaef7c3e0a7a8f46a7c61612a529e36,
         type: 3}
       propertyPath: m_Enabled
@@ -335,6 +341,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 2510600577732299051}
+    - targetCorrespondingSourceObject: {fileID: 1500433182352586743, guid: edaef7c3e0a7a8f46a7c61612a529e36,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8179205486106322581}
   m_SourcePrefab: {fileID: 100100000, guid: edaef7c3e0a7a8f46a7c61612a529e36, type: 3}
 --- !u!4 &237097370015423039 stripped
 Transform:
@@ -376,9 +386,30 @@ MonoBehaviour:
   _anim: {fileID: 7526987152385595183}
   bloodVfx: {fileID: 8573431153143594694}
   rangeTrigger: {fileID: 5882225988507504638}
-  moveSpeed: 1
-  roamSpeed: 0.5
+  moveSpeed: 2.2
+  roamSpeed: 0.6
+  roamPoint1X: 0
+  roamPoint1Y: 0
+  roamPoint2X: 0
+  roamPoint2Y: 0
+  sightRadius: 5
+  loseRadius: 7
+  memorySeconds: 5
+  searchSeconds: 4
+  investigateSpeed: 1.4
+  roamRadius: 3
+  stuckSeconds: 1.5
+  attackDamage: 10
+  attackCooldown: 1.5
+  attackWindup: 0.4
+  attackReach: 0.18
   maxHealth: 100
+  staggerDuration: 0.25
+  staggerImmunity: 0.75
+  knockbackDistance: 0.2
+  flashDuration: 0.1
+  corpseLifetime: 5
+  isRoaming: 0
   isNear: 0
 --- !u!114 &2510600577732299051
 MonoBehaviour:
@@ -393,6 +424,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyAI: {fileID: 11400000, guid: 5c3d07794c2cd7f4dac20d2828dc93e9, type: 2}
+--- !u!114 &8179205486106322581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6620917949753875451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab50edf467e44b549fe287479f96ae8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pickupPrefab: {fileID: 436191682, guid: 8c2eb3e0628145a6b17aeac8a8030685, type: 3}
+  food: {fileID: 11400000, guid: 23b5dca2c6542b446a5fa13f4227e4b3, type: 2}
+  medical: {fileID: 11400000, guid: e6967c7fe81390f4ab967cb26781c966, type: 2}
+  foodPercent: 30
+  medicalPercent: 20
 --- !u!95 &7526987152385595183 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 2829842914612132643, guid: edaef7c3e0a7a8f46a7c61612a529e36,
