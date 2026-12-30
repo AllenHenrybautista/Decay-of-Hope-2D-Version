@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Main Menu.unity
+    guid: 17ca86c46f3e08245ad77190a1aec43a
+  - enabled: 1
+    path: Assets/Scenes/First Light.unity
+    guid: c582cecb2f7ba9f4a9ce27125aae6ec7
+  - enabled: 1
     path: Assets/Scenes/MainScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/Hunter Street XZ.unity
+    guid: 55cf960288a080e4a8be5f886d9487b7
   m_configObjects: {}
